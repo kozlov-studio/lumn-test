@@ -35,6 +35,9 @@ input::placeholder,textarea::placeholder{color:#a1a1aa;-webkit-text-fill-color:#
 .shell{display:grid;grid-template-columns:360px minmax(0,1fr);height:100vh}
 .side{background:#fff;border-right:1px solid var(--line);padding:28px 24px;display:flex;flex-direction:column;gap:18px;overflow:auto}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.12em;font-size:13px}
+.lang{margin-left:auto;display:flex;background:#f4f4f5;border-radius:8px;padding:2px;letter-spacing:0}
+.lang button{border:0;background:transparent;border-radius:6px;padding:4px 8px;font-size:12px;font-weight:600;color:#71717a}
+.lang button[aria-pressed=true]{background:#fff;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .prog{display:flex;gap:6px}.prog i{flex:1;height:4px;border-radius:2px;background:#e4e4e7}.prog i.on{background:#111}.prog i.cur{background:var(--lime)}
 .kicker{font-size:12px;color:var(--ink3)}
 .side h2{font-size:22px;line-height:1.2}
@@ -121,6 +124,8 @@ input::placeholder,textarea::placeholder{color:#a1a1aa;-webkit-text-fill-color:#
 .area{position:absolute;border:2px solid #111;background:rgba(217,255,31,.25);border-radius:4px;pointer-events:none}
 .area.live{border-style:dashed}
 .area.hl{background:rgba(217,255,31,.45)}
+.area.cmt{border:2px dashed #111;background:rgba(217,255,31,.18)}
+.area.cmt.hl{border-style:solid;background:rgba(217,255,31,.4)}
 .pin.me{background:var(--lime);color:#111;border-color:#111}
 .pin.hl{transform:scale(1.35);background:var(--lime);color:#111;border-color:#111}
 .toolbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);height:44px;background:#fff;border-radius:22px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;align-items:center;gap:14px;padding:0 16px 0 6px;font-size:13px;color:#3f3f46}
@@ -207,7 +212,11 @@ input::placeholder,textarea::placeholder{color:#a1a1aa;-webkit-text-fill-color:#
 .cmp .sc .art{transform:scale(.75);transform-origin:0 0;position:absolute;left:0;top:0}
 .cmp .sc.new{outline:2px solid #111;outline-offset:2px}
 .modes{position:absolute;top:18px;left:50%;transform:translateX(-50%);display:flex;background:#fff;border-radius:8px;padding:3px;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-.modes span{padding:4px 10px;border-radius:6px;color:#71717a}.modes .a{background:#111;color:#fff}
+.modes span{padding:4px 10px;border-radius:6px;color:#71717a;cursor:pointer}.modes .a{background:#111;color:#fff}
+.ov1,.ov2{position:absolute;inset:0}.ov2{opacity:.5}
+.half{position:absolute;top:0;height:450px;overflow:hidden}#slider{cursor:ew-resize}
+.split{position:absolute;top:0;width:2px;height:450px;background:#fff}
+.knob{position:absolute;top:209px;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);display:grid;place-items:center;font-size:12px}
 .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:84px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.12);display:flex;gap:10px;align-items:center;font-size:13px;z-index:15;white-space:nowrap}
 .toast .okc{width:20px;height:20px;border-radius:50%;background:#dcfce7;color:#16a34a;display:grid;place-items:center}
 .done{position:absolute;top:64px;left:0;right:0;bottom:0;background:#f4f4f5;display:grid;place-items:center}
@@ -224,7 +233,7 @@ input::placeholder,textarea::placeholder{color:#a1a1aa;-webkit-text-fill-color:#
 // Paste the Google Apps Script web-app URL here to collect everyone's results.
 // Empty = demo mode: results stay in this browser only.
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbx8ZU3i2hCG7RhYG9OcHsIKHtmWh2AaXdHgHV96jJnDeqUXnKBo3EYcVIAJ3s6g5jqSmg/exec";
-const STUDY = "lumn-usability-v3";
+const STUDY = "lumn-usability-v4";
 
 /* ===================== STORAGE ===================== */
 const mem = {};
@@ -280,7 +289,6 @@ const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUp
 function art(v, extra="", cls=""){
   return `<div class="art ${cls}" ${cls.includes("click")?'data-hit="art"':""}>
     <div class="logo">NORDA</div><div class="h">SUMMER<br>SALE</div><div class="s">Up to 40% off the new collection</div>
-    ${v===2?'<div class="terms">*Terms apply</div>':""}
     <div class="sun"></div><div class="cta ${v===2?"up":""}">Shop now</div>${extra}</div>`;
 }
 
@@ -294,25 +302,25 @@ const TASKS = [
     text:"Your agency sent you a banner. You think the <strong>NORDA logo is too small</strong>. Tell the agency and ask them to fix it.",
     success:"Change request sent with a comment",
     steps:[["name","Entered a name"],["pin","Placed a pin"],["comment","Sent a comment"],["request","Pressed Request changes"],["confirm","Confirmed the request"],["done","Saw “Sent”"]] },
-  { id:"revise", title:"Handle the client’s changes", role:"You’re back in the marketing team. The client asked for changes on the Instagram banner.",
-    text:"Find out <strong>what the client wants to change</strong>. Then send the client the new version — the file <strong>Instagram Banner 4_5 v2.png</strong> is ready on your computer.",
+  { id:"revise", title:"Handle the client’s changes", role:"You’re back in the marketing team. Your client left a comment on the Instagram banner.",
+    text:"Find out <strong>what the client wants changed</strong>. Your designer has already fixed it: send the client the new version — the file <strong>Instagram Banner 4_5 v2.png</strong> is ready on your computer.",
     success:"v2 sent back to reviewers",
     steps:[["upload","Pressed Upload new version"],["file","Picked a file"],["compare","Opened the comparison"],["resend","Pressed Resend"],["done","Confirmed and sent"]] }
 ];
 const SUS = [
-  "I think that I would like to use LUMN frequently.",
-  "I found LUMN unnecessarily complex.",
-  "I thought LUMN was easy to use.",
-  "I think that I would need the support of a technical person to be able to use LUMN.",
-  "I found the various functions in LUMN were well integrated.",
-  "I thought there was too much inconsistency in LUMN.",
-  "I would imagine that most people would learn to use LUMN very quickly.",
-  "I found LUMN very cumbersome to use.",
-  "I felt very confident using LUMN.",
-  "I needed to learn a lot of things before I could get going with LUMN."
+  "I would like to use LUMN often.",
+  "LUMN is more complicated than it needs to be.",
+  "LUMN is easy to use.",
+  "I would need someone to help me use LUMN.",
+  "The parts of LUMN work well together.",
+  "Some parts of LUMN don’t fit together.",
+  "Most people would learn LUMN quickly.",
+  "LUMN is awkward to use.",
+  "I felt sure of myself when using LUMN.",
+  "I had to learn a lot before I could use LUMN."
 ];
 const susScore = a => (a&&a.length===10&&a.every(Boolean)) ? a.reduce((t,v,i)=>t+(i%2===0?v-1:5-v),0)*2.5 : null;
-const REVISE_OPTS = [["cta","Make the “Shop now” button more visible",1],["terms","Add a “Terms apply” note",1],["logo","Use the dark logo",1],["color","Change the background colour",0],["photo","Add a product photo",0]];
+const REVISE_OPTS = [["cta","Make the “Shop now” button bigger and move it up",1],["terms","Add a “Terms apply” note",0],["logo","Change the logo",0],["color","Change the background colour",0],["dunno","I’m not sure",0]];
 
 /* ===================== SESSION ===================== */
 let S=null, cur=0, phase="intro", saveT=null, seqVal=null;
@@ -329,96 +337,169 @@ function flag(k,v=true){ const t=T(); if(t.flags[k]==null) t.flags[k]=v; save();
 
 
 /* ===================== LEFT PANEL ===================== */
+const W = {
+ en:{ brand:"usability test", introK:"About 5 minutes · 3 short tasks", introH:"Help us test a new product",
+  introP1:"LUMN is a tool where marketing teams and their clients approve banners, videos and emails.",
+  introP2:"Do each task the way you would in real life. There are no wrong answers: we test the design, not you.",
+  introP3:"We record clicks and time on this page. No personal data.", work:"What do you do for work?",
+  works:[["marketing","Marketing"],["design","Design"],["product","Product or development"],["other","Something else"]],
+  cont:"Continue", laptop:"Works best on a laptop or desktop.", taskOf:(a,b)=>`Task ${a} of ${b}`, yourTask:"Your task",
+  readHint:"Read the task, then press Start. The task stays here while you work.", back:"Back", start:"Start task",
+  timerWait:"The timer starts with your first click", time:"Time: ", stuck:"I’m stuck, skip this task", copy:"Copy", copied:"Copied", copyFail:"Select and copy",
+  done:"Done!", tried:"Thanks for trying", exQ:"What did the client ask to change?", easeQ:"How easy or hard was this task?", hard:"Very hard", easy:"Very easy",
+  noteQ:"What was confusing, or what worked well?", noteP:"A sentence is enough. If nothing was confusing, tell what you liked.", next:"Next task",
+  susK:"Almost done · 10 short sentences", susH:"What do you think of LUMN?", susP:"How true is each sentence for you? 1 = not true at all, 5 = completely true. Don’t think too long.", s1:"1 · Not true", s5:"5 · Very true",
+  finK:"Last question", finH:"One more thing", finQ:"If your team used LUMN, what would you miss or want to change?", finP:"A sentence or two", finish:"Finish",
+  thK:"Done", thH:"Thank you!", thP:"Your answers are saved. You can close this tab.", again:"Start over",
+  cIntro:"<b style=\"color:#18181b\">3 short tasks</b><br>Answer the question on the left to begin.", cBrief:"Read your task on the left,<br>then press <b style=\"color:#18181b\">Start task</b>.",
+  cAfter:"Task finished.<br>Please answer on the left.", cThanks:"All done — thank you!", uiNote:"" },
+ uk:{ brand:"юзабіліті-тест", introK:"Близько 5 хвилин · 3 короткі завдання", introH:"Допоможи протестувати новий продукт",
+  introP1:"LUMN — сервіс, у якому маркетингові команди та їхні клієнти погоджують банери, відео й розсилки.",
+  introP2:"Виконуй кожне завдання так, як зробив би в житті. Неправильних відповідей немає: ми тестуємо дизайн, а не тебе.",
+  introP3:"Ми записуємо кліки й час на цій сторінці. Без особистих даних.", work:"Чим ти займаєшся?",
+  works:[["marketing","Маркетинг"],["design","Дизайн"],["product","Продукт або розробка"],["other","Щось інше"]],
+  cont:"Далі", laptop:"Найкраще проходити на ноутбуці чи комп’ютері.", taskOf:(a,b)=>`Завдання ${a} з ${b}`, yourTask:"Твоє завдання",
+  readHint:"Прочитай завдання й натисни «Почати». Завдання залишиться тут, поки ти працюєш.", back:"Назад", start:"Почати завдання",
+  timerWait:"Таймер запуститься з першого кліку", time:"Час: ", stuck:"Застряг — пропустити завдання", copy:"Копіювати", copied:"Скопійовано", copyFail:"Виділи й скопіюй",
+  done:"Готово!", tried:"Дякуємо за спробу", exQ:"Що клієнтка просила змінити?", easeQ:"Наскільки легко чи складно було?", hard:"Дуже складно", easy:"Дуже легко",
+  noteQ:"Що було незрозуміло або що сподобалось?", noteP:"Вистачить одного речення. Якщо все було зрозуміло — напиши, що сподобалось.", next:"Наступне завдання",
+  susK:"Майже все · 10 коротких речень", susH:"Що ти думаєш про LUMN?", susP:"Наскільки кожне речення правдиве для тебе? 1 — зовсім ні, 5 — повністю так. Не думай довго.", s1:"1 · Ні", s5:"5 · Так, повністю",
+  finK:"Останнє питання", finH:"Ще одне", finQ:"Якби твоя команда користувалася LUMN, чого б тобі бракувало або що б ти змінив(-ла)?", finP:"Одне-два речення", finish:"Завершити",
+  thK:"Готово", thH:"Дякуємо!", thP:"Відповіді збережено. Можна закрити вкладку.", again:"Пройти ще раз",
+  cIntro:"<b style=\"color:#18181b\">3 короткі завдання</b><br>Дай відповідь зліва, щоб почати.", cBrief:"Прочитай завдання зліва,<br>потім натисни <b style=\"color:#18181b\">Почати завдання</b>.",
+  cAfter:"Завдання завершено.<br>Дай відповідь зліва.", cThanks:"Усе готово — дякуємо!", uiNote:"Інтерфейс продукту англійською — так і задумано." }
+};
+const TASK_UK = {
+  send:{ title:"Надіслати файл на погодження", role:"Ти працюєш у маркетинговій команді Norda. Банери ви погоджуєте в LUMN.",
+    text:"Завантаж <strong>Instagram-банер</strong> і надішли його клієнтці <strong>Maria Lopez</strong> (maria@norda.com) на погодження." },
+  guest:{ title:"Переглянути банер як клієнт", role:"Тепер ти — колега Марії з боку клієнта. Тобі прийшло посилання на пошту. Акаунта в LUMN у тебе немає.",
+    text:"Агенція надіслала тобі банер. Тобі здається, що <strong>логотип NORDA замалий</strong>. Напиши про це агенції й попроси виправити." },
+  revise:{ title:"Опрацювати правки клієнтки", role:"Ти знову в маркетинговій команді. Клієнтка залишила коментар до Instagram-банера.",
+    text:"З’ясуй, <strong>що клієнтка хоче змінити</strong>. Дизайнер уже все виправив: надішли їй нову версію — файл <strong>Instagram Banner 4_5 v2.png</strong> уже є на твоєму комп’ютері." }
+};
+const REVISE_UK = {cta:"Збільшити кнопку «Shop now» і підняти її вище", terms:"Додати примітку «Terms apply»", logo:"Змінити логотип", color:"Змінити колір фону", dunno:"Не впевнений(-а)"};
+const SUS_UK = [
+  "Я б хотів(-ла) користуватися LUMN часто.",
+  "LUMN складніший, ніж потрібно.",
+  "LUMN простий у використанні.",
+  "Мені потрібна була б чиясь допомога, щоб користуватися LUMN.",
+  "Частини LUMN добре працюють разом.",
+  "Деякі частини LUMN не пасують одна до одної.",
+  "Більшість людей швидко навчиться користуватися LUMN.",
+  "Користуватися LUMN незручно.",
+  "Я почувався(-лася) впевнено, коли користувався(-лася) LUMN.",
+  "Мені довелося багато чого вивчити, перш ніж почати користуватися LUMN."
+];
+let LANG = (()=>{ try{ const v=localStorage.getItem("lumn-lang"); if(v) return v; }catch(e){} return /^(uk|ru)/i.test(navigator.language||"")?"uk":"en"; })();
+const w = k => W[LANG][k];
+const tkT = (tk,k) => LANG==="uk" ? TASK_UK[tk.id][k] : tk[k];
 function progBar(){ return `<div class="prog">${TASKS.map((t,i)=>`<i class="${i<cur||phase==="final"||phase==="thanks"||phase==="sus"?"on":i===cur&&phase!=="intro"?"cur":""}"></i>`).join("")}</div>`; }
 function renderSide(){
-  const side=$("#side"), brand=`<div class="brand">${I.logo} LUMN <span class="small" style="letter-spacing:0;font-weight:400">· usability test</span></div>`;
+  const side=$("#side");
+  const brand=`<div class="brand">${I.logo} LUMN <span class="small" style="letter-spacing:0;font-weight:400">· ${w("brand")}</span><span class="lang">${[["en","EN"],["uk","УКР"]].map(([k,l])=>`<button data-lang="${k}" aria-pressed="${LANG===k}">${l}</button>`).join("")}</span></div>`;
   const tk=TASKS[cur];
+  const bind=()=>{ side.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{ LANG=b.dataset.lang; try{ localStorage.setItem("lumn-lang",LANG); }catch(e){} if(S) S.lang=LANG; renderSide(); renderApp(); }); };
   if(phase==="intro"){
     side.innerHTML = brand+`
-      <div><div class="kicker">About 5 minutes · 3 short tasks</div><h2>Help us test a new product</h2></div>
-      <p>LUMN is a tool where marketing teams and their clients approve banners, videos and emails.</p>
-      <p>Do each task the way you would in real life. There are no wrong answers: we test the design, not you.</p>
-      <p class="small">We record clicks and time on this page. No personal data.</p>
-      <div class="field"><div class="q">What do you do for work?</div><div class="radios" id="prof">${[["marketing","Marketing"],["design","Design"],["product","Product or development"],["other","Something else"]].map(([v,l])=>`<label><input type="radio" name="prof" value="${v}"> ${l}</label>`).join("")}</div></div>
+      <div><div class="kicker">${w("introK")}</div><h2>${w("introH")}</h2></div>
+      <p>${w("introP1")}</p><p>${w("introP2")}</p>
+      ${w("uiNote")?`<p class="small">${w("uiNote")}</p>`:""}
+      <p class="small">${w("introP3")}</p>
+      <div class="field"><div class="q">${w("work")}</div><div class="radios" id="prof">${w("works").map(([v,l])=>`<label><input type="radio" name="prof" value="${v}"> ${l}</label>`).join("")}</div></div>
       <div class="grow"></div>
-      <button class="btn p" id="go" disabled>Continue</button>
-      <div class="small">Works best on a laptop or desktop.</div>`;
+      <button class="btn p" id="go" disabled>${w("cont")}</button>
+      <div class="small">${w("laptop")}</div>`;
+    bind();
     if(S&&S.profile.work){ const r=document.querySelector(`input[name=prof][value="${S.profile.work}"]`); if(r){ r.checked=true; $("#go").disabled=false; } }
     $("#prof").onchange=()=>{ $("#go").disabled=false; };
-    $("#go").onclick=()=>{ if(!S) newSession(); S.profile.work=(document.querySelector('input[name=prof]:checked')||{}).value||""; cur=0; brief(); };
+    $("#go").onclick=()=>{ if(!S) newSession(); S.lang=LANG; S.profile.work=(document.querySelector('input[name=prof]:checked')||{}).value||""; cur=0; brief(); };
     return;
   }
   if(phase==="brief"){
     side.innerHTML = brand+progBar()+`
-      <div><div class="kicker">Task ${cur+1} of ${TASKS.length}</div><h2>${tk.title}</h2></div>
-      <div class="role">${tk.role}</div>
-      <div class="task big"><div class="lab">Your task</div><div class="t">${tk.text}</div></div>
-      <p class="small">Read the task, then press Start. The task stays here while you work.</p>
+      <div><div class="kicker">${w("taskOf")(cur+1,TASKS.length)}</div><h2>${tkT(tk,"title")}</h2></div>
+      <div class="role">${tkT(tk,"role")}</div>
+      <div class="task big"><div class="lab">${w("yourTask")}</div><div class="t">${tkT(tk,"text")}</div></div>
+      <p class="small">${w("readHint")}</p>
       <div class="grow"></div>
-      <div class="two-b">${cur===0?'<button class="btn" id="back">Back</button>':''}<button class="btn p" id="start">Start task</button></div>`;
+      <div class="two-b">${cur===0?`<button class="btn" id="back">${w("back")}</button>`:''}<button class="btn p" id="start">${w("start")}</button></div>`;
+    bind();
     const bk=$("#back"); if(bk) bk.onclick=()=>{ phase="intro"; renderSide(); renderApp(); };
     $("#start").onclick=()=>{ T().start=now(); phase="task"; log("start"); renderSide(); renderApp(); tick(); };
     return;
   }
   if(phase==="task"){
     side.innerHTML = brand+progBar()+`
-      <div><div class="kicker">Task ${cur+1} of ${TASKS.length}</div><h2>${tk.title}</h2></div>
-      <div class="task"><div class="lab">Your task</div><div class="t">${tk.text}</div>${tk.copy?`<div class="copy"><span>${tk.copy}</span><button class="btn" id="cp">Copy</button></div>`:""}</div>
+      <div><div class="kicker">${w("taskOf")(cur+1,TASKS.length)}</div><h2>${tkT(tk,"title")}</h2></div>
+      <div class="task"><div class="lab">${w("yourTask")}</div><div class="t">${tkT(tk,"text")}</div>${tk.copy?`<div class="copy"><span>${tk.copy}</span><button class="btn" id="cp">${w("copy")}</button></div>`:""}</div>
       <div class="grow"></div>
-      <div class="timer" id="timer">The timer starts with your first click</div>
-      <button class="btn" id="stuck">I’m stuck, skip this task</button>`;
+      <div class="timer" id="timer">${w("timerWait")}</div>
+      <button class="btn" id="stuck">${w("stuck")}</button>`;
+    bind();
     $("#stuck").onclick=()=>finishTask("gave_up");
-    const cp=$("#cp"); if(cp) cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(tk.copy); cp.textContent="Copied"; }catch(e){ cp.textContent="Select and copy"; } flag("copied_email"); setTimeout(()=>{ if(cp.isConnected) cp.textContent="Copy"; },1800); };
+    const cp=$("#cp"); if(cp) cp.onclick=async()=>{ try{ await navigator.clipboard.writeText(tk.copy); cp.textContent=w("copied"); }catch(e){ cp.textContent=w("copyFail"); } flag("copied_email"); setTimeout(()=>{ if(cp.isConnected) cp.textContent=w("copy"); },1800); };
     return;
   }
   if(phase==="after"){
     const t=T(), ok=t.outcome==="success";
-    const extra = tk.id==="revise" ? `<div class="field"><div class="q">What did the client ask to change? <span class="small">Pick all you remember</span></div><div class="checks" id="ex">${REVISE_OPTS.map(o=>`<label><input type="checkbox" value="${o[0]}"> ${o[1]}</label>`).join("")}</div></div>` : "";
+    const prevEx=(document.querySelector("#ex input:checked")||{}).value, prevNote=($("#note")||{}).value||"";
+    const extra = tk.id==="revise" ? `<div class="field"><div class="q">${w("exQ")}</div><div class="radios" id="ex">${REVISE_OPTS.map(o=>`<label><input type="radio" name="ex" value="${o[0]}" ${prevEx===o[0]?"checked":""}> ${LANG==="uk"?REVISE_UK[o[0]]:o[1]}</label>`).join("")}</div></div>` : "";
     side.innerHTML = brand+progBar()+`
-      <div><div class="kicker">Task ${cur+1} of ${TASKS.length}</div><h2>${ok?"Done!":"Thanks for trying"}</h2></div>
+      <div><div class="kicker">${w("taskOf")(cur+1,TASKS.length)}</div><h2>${ok?w("done"):w("tried")}</h2></div>
       ${extra}
-      <div class="field"><div class="q">How easy or hard was this task?</div>
-        <div class="scale" id="scale">${[1,2,3,4,5,6,7].map(n=>`<button aria-pressed="false" data-v="${n}">${n}</button>`).join("")}</div>
-        <div class="scale-l"><span>Very hard</span><span>Very easy</span></div></div>
-      <div class="field"><label for="note">What was confusing or surprising? <span class="small">(optional)</span></label>
-        <textarea id="note" rows="3" placeholder="Anything you expected to work differently"></textarea></div>
+      <div class="field"><div class="q">${w("easeQ")}</div>
+        <div class="scale" id="scale">${[1,2,3,4,5,6,7].map(n=>`<button aria-pressed="${seqVal===n}" data-v="${n}">${n}</button>`).join("")}</div>
+        <div class="scale-l"><span>${w("hard")}</span><span>${w("easy")}</span></div></div>
+      <div class="field"><label for="note">${w("noteQ")}</label>
+        <textarea id="note" rows="3" placeholder="${w("noteP")}"></textarea></div>
       <div class="grow"></div>
-      <button class="btn p" id="sub" disabled>${cur<TASKS.length-1?"Next task":"Continue"}</button>`;
-    seqVal=null;
-    $("#scale").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; seqVal=+b.dataset.v; [...$("#scale").children].forEach(x=>x.setAttribute("aria-pressed",x===b)); $("#sub").disabled=false; };
+      <button class="btn p" id="sub" disabled>${cur<TASKS.length-1?w("next"):w("cont")}</button>`;
+    bind();
+    $("#note").value=prevNote;
+    const check=()=>{ const ex=tk.id!=="revise"||document.querySelector("#ex input:checked"); $("#sub").disabled=!(seqVal && $("#note").value.trim().length>=3 && ex); };
+    check();
+    $("#scale").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; seqVal=+b.dataset.v; [...$("#scale").children].forEach(x=>x.setAttribute("aria-pressed",x===b)); check(); };
+    $("#note").oninput=check; const exb=$("#ex"); if(exb) exb.onchange=check;
     $("#sub").onclick=()=>{ t.seq=seqVal; t.note=$("#note").value.trim().slice(0,1000);
       if(tk.id==="revise") t.extra=[...document.querySelectorAll("#ex input:checked")].map(x=>x.value);
-      log("answers"); save();
+      log("answers"); save(); seqVal=null;
       if(cur<TASKS.length-1){ cur++; brief(); } else { phase="sus"; renderSide(); renderApp(); } };
     return;
   }
   if(phase==="sus"){
     const ans = S.sus || (S.sus = Array(10).fill(null));
+    const items = LANG==="uk" ? SUS_UK : SUS;
     side.innerHTML = brand+progBar()+`
-      <div><div class="kicker">Almost done · 10 quick ratings</div><h2>How was LUMN overall?</h2></div>
-      <p class="small">Rate each statement from 1 (strongly disagree) to 5 (strongly agree). Go with your first feeling.</p>
-      <div class="sus" id="sus">${SUS.map((q,i)=>`<div class="si"><div class="sq">${i+1}. ${q}</div><div class="s5">${[1,2,3,4,5].map(v=>`<button aria-pressed="${ans[i]===v}" data-i="${i}" data-v="${v}">${v}</button>`).join("")}</div><div class="scale-l"><span>1 · Strongly disagree</span><span>5 · Strongly agree</span></div></div>`).join("")}</div>
-      <button class="btn p" id="ssub" ${ans.every(Boolean)?"":"disabled"}>Continue</button>`;
+      <div><div class="kicker">${w("susK")}</div><h2>${w("susH")}</h2></div>
+      <p class="small">${w("susP")}</p>
+      <div class="sus" id="sus">${items.map((q,i)=>`<div class="si"><div class="sq">${i+1}. ${q}</div><div class="s5">${[1,2,3,4,5].map(v=>`<button aria-pressed="${ans[i]===v}" data-i="${i}" data-v="${v}">${v}</button>`).join("")}</div><div class="scale-l"><span>${w("s1")}</span><span>${w("s5")}</span></div></div>`).join("")}</div>
+      <button class="btn p" id="ssub" ${ans.every(Boolean)?"":"disabled"}>${w("cont")}</button>`;
+    bind();
     $("#sus").onclick=e=>{ const b=e.target.closest("button[data-i]"); if(!b) return; const i=+b.dataset.i; ans[i]=+b.dataset.v; [...b.parentNode.children].forEach(x=>x.setAttribute("aria-pressed",x===b)); $("#ssub").disabled=!ans.every(Boolean); };
     $("#ssub").onclick=()=>{ S.susScore=susScore(S.sus); log("sus",{score:S.susScore}); save(); phase="final"; renderSide(); renderApp(); };
     return;
   }
   if(phase==="final"){
+    const prev=($("#fin")||{}).value||"";
     side.innerHTML = brand+progBar()+`
-      <div><div class="kicker">Last question</div><h2>One more thing</h2></div>
-      <div class="field"><label for="fin">If your team used LUMN, what would you miss or want to change?</label><textarea id="fin" rows="5" placeholder="Optional"></textarea></div>
-      <div class="grow"></div><button class="btn p" id="fsub">Finish</button>`;
-    $("#fsub").onclick=()=>{ S.final=$("#fin").value.trim().slice(0,1500); S.completed=new Date().toISOString(); save(); store.put(S); phase="thanks"; renderSide(); renderApp(); };
+      <div><div class="kicker">${w("finK")}</div><h2>${w("finH")}</h2></div>
+      <div class="field"><label for="fin">${w("finQ")}</label><textarea id="fin" rows="5" placeholder="${w("finP")}"></textarea></div>
+      <div class="grow"></div><button class="btn p" id="fsub" disabled>${w("finish")}</button>`;
+    bind();
+    $("#fin").value=prev; $("#fsub").disabled=prev.trim().length<3;
+    $("#fin").oninput=()=>{ $("#fsub").disabled=$("#fin").value.trim().length<3; };
+    $("#fsub").onclick=()=>{ S.final=$("#fin").value.trim().slice(0,1500); S.lang=LANG; S.completed=new Date().toISOString(); save(); store.put(S); phase="thanks"; renderSide(); renderApp(); };
     return;
   }
   if(phase==="thanks"){
-    side.innerHTML = brand+progBar()+`<div><div class="kicker">Done</div><h2>Thank you!</h2></div><p>Your answers are saved. You can close this tab.</p><div class="grow"></div><button class="btn" id="again">Start over</button>`;
+    side.innerHTML = brand+progBar()+`<div><div class="kicker">${w("thK")}</div><h2>${w("thH")}</h2></div><p>${w("thP")}</p><div class="grow"></div><button class="btn" id="again">${w("again")}</button>`;
+    bind();
     $("#again").onclick=()=>{ phase="intro"; S=null; cur=0; renderSide(); renderApp(); };
   }
 }
 function brief(){ phase="brief"; resetApp(); T().shown=now(); log("brief"); renderSide(); renderApp(); }
 let tickT=null, lastAct=now(), idleLogged=false;
-function tick(){ clearInterval(tickT); idleLogged=false; tickT=setInterval(()=>{ if(phase!=="task"){ clearInterval(tickT); return; } const t=T(), el=$("#timer"); if(el&&t.first) el.textContent="Time: "+fmt(now()-t.first); if(t.first && !idleLogged && now()-lastAct>90000){ idleLogged=true; log("idle"); } },500); }
+function tick(){ clearInterval(tickT); idleLogged=false; tickT=setInterval(()=>{ if(phase!=="task"){ clearInterval(tickT); return; } const t=T(), el=$("#timer"); if(el&&t.first) el.textContent=w("time")+fmt(now()-t.first); if(t.first && !idleLogged && now()-lastAct>90000){ idleLogged=true; log("idle"); } },500); }
 function finishTask(outcome){ const t=T(); if(phase!=="task"||t.outcome) return; t.end=now(); if(!t.first) t.first=t.start; t.outcome=outcome; log("end",{outcome}); store.put(S); phase="after"; renderSide(); renderApp(); }
 
 /* ===================== PROTOTYPE STATE ===================== */
@@ -437,19 +518,13 @@ const GUEST_BASE = [
   {n:2, who:"David Chen", av:"dc", init:"DC", role:"Legal", time:"1h ago", text:"We need the “Terms apply” note next to 40% off.", x:188, y:236}
 ];
 const REV_C = [
-  {n:1, who:"Maria Lopez", av:"ml", init:"ML", role:"Client", time:"12 min ago", text:"The CTA gets lost at the bottom. Can we make it bigger or move it up under the headline?", x:140, y:530},
-  {n:2, who:"David Chen", av:"dc", init:"DC", role:"Legal", time:"1h ago", text:"We need the “Terms apply” note next to 40% off.", x:188, y:236},
-  {n:3, who:"Maria Lopez", av:"ml", init:"ML", role:"Client", time:"Yesterday", text:"Please use the dark logo on this background.", x:126, y:30}
+  {n:1, who:"Maria Lopez", av:"ml", init:"ML", role:"Client", time:"12 min ago", text:"The “Shop now” button gets lost at the bottom. Can we make it bigger and move it up under the headline?", x:150, y:520, area:{x:22,y:520,w:124,h:56}}
 ];
 const AI_FB = [
-  {n:1, t:"Make the CTA more visible", d:"<strong>Maria Lopez</strong>, Client. Move it under the headline or make it bigger."},
-  {n:2, t:"Add a “Terms apply” note", d:"<strong>David Chen</strong>, Legal. Needed next to “<strong>40% off</strong>” before approval."},
-  {n:3, t:"Use the dark logo on this background", d:"<strong>Maria Lopez</strong>, Client. The light logo gets lost on the beige."}
+  {n:1, t:"Make the “Shop now” button more visible", d:"<strong>Maria Lopez</strong>, Client. Make it bigger and move it up under the headline."}
 ];
 const AI_CH = [
-  {t:"CTA moved up and enlarged", d:"Addresses <strong>comment 1</strong> from <strong>Maria Lopez</strong>."},
-  {t:"“Terms apply” note added", d:"Addresses <strong>comment 2</strong> from <strong>David Chen</strong>. Brand rules pass."},
-  {t:"Dark logo on the background", d:"Addresses <strong>comment 3</strong> from <strong>Maria Lopez</strong>."}
+  {t:"“Shop now” moved up and enlarged", d:"Addresses <strong>comment 1</strong> from <strong>Maria Lopez</strong>. Brand rules pass."}
 ];
 
 /* ---------- shared pieces ---------- */
@@ -560,27 +635,33 @@ function reviseView(){
   const comments = REV_C.map(c=>`<div class="cm ${A.hl===c.n?"hl":""}" data-hit="card" data-n="${c.n}"><div class="r"><span class="n">${c.n}</span><span class="av av-${c.av}">${c.init}</span><b style="font-weight:500">${c.who}</b><span class="tag">${c.role}</span><span class="time">${c.time}</span></div>${esc(c.text)}${A.screen==="v1"?`<div class="acts"><span>Reply</span><span>Resolve</span></div>`:`<div class="ok">✓ Addressed in v2</div>`}</div>`).join("");
   let canvas, ai;
   if(A.screen==="v1"){
-    const pins = REV_C.map(c=>`<div class="pin ${A.hl===c.n?"hl":""}" data-hit="pin" data-n="${c.n}" style="left:${c.x}px;top:${c.y}px">${c.n}</div>`).join("");
+    const pins = REV_C.map(c=>`<div class="area cmt ${A.hl===c.n?"hl":""}" style="left:${c.area.x}px;top:${c.area.y}px;width:${c.area.w}px;height:${c.area.h}px"></div><div class="pin ${A.hl===c.n?"hl":""}" data-hit="pin" data-n="${c.n}" style="left:${c.x}px;top:${c.y}px">${c.n}</div>`).join("");
     canvas = art(1,pins);
-    ai = `<div class="aiw"><div class="hd">${I.spark} AI feedback summary <span>· 3 change requests</span></div>${AI_FB.map(a=>`<div class="aii"><b>${a.t}</b><p>${a.d}</p><button class="btn sh" data-hit="showon" data-n="${a.n}">${I.arrow} Show on file</button></div>`).join("")}<div class="src">Based on 3 comments from Maria Lopez and David Chen</div></div><div class="grp">Open · 3</div>`;
+    ai = `<div class="aiw"><div class="hd">${I.spark} AI feedback summary <span>· 1 change request</span></div>${AI_FB.map(a=>`<div class="aii"><b>${a.t}</b><p>${a.d}</p><button class="btn sh" data-hit="showon" data-n="${a.n}">${I.arrow} Show on file</button></div>`).join("")}<div class="src">Based on 1 comment from Maria Lopez</div></div><div class="grp">Open · 1</div>`;
   } else {
-    canvas = `<div class="modes"><span class="a">Side by side</span><span>Overlay</span><span>Slider</span></div><div class="cmp"><div><div class="cap"><span class="tg">v1</span> Sent 9 Mar · Changes requested</div><div class="sc">${art(1)}</div></div><div><div class="cap"><span class="tg">v2</span> Uploaded today · ${A.screen==="sent"?"Sent to 3 reviewers":"Not sent yet"}</div><div class="sc new">${art(2)}</div></div></div>`;
-    ai = `<div class="aiw"><div class="hd">${I.spark} AI change summary <span>· v1 → v2</span></div>${AI_CH.map(a=>`<div class="aii"><b>✓ ${a.t}</b><p style="margin-bottom:0">${a.d}</p></div>`).join("")}<div class="src">Compared v1 and v2 · Brand rules pass</div></div><div class="grp">Addressed in v2 · 3</div>`;
+    const cm=A.cmode||"side";
+    const modes=`<div class="modes">${[["side","Side by side"],["overlay","Overlay"],["slider","Slider"]].map(([k,l])=>`<span class="${cm===k?"a":""}" data-hit="cmode" data-m="${k}">${l}</span>`).join("")}</div>`;
+    const a1=art(1,'<div class="area cmt" style="left:22px;top:520px;width:124px;height:56px"></div>'), a2=art(2,'<div class="area cmt hl" style="left:22px;top:296px;width:140px;height:60px"></div>');
+    const sentCap=A.screen==="sent"?"Sent to Maria Lopez":"Not sent yet";
+    if(cm==="side") canvas = modes+`<div class="cmp"><div><div class="cap"><span class="tg">v1</span> Sent 9 Mar · Changes requested</div><div class="sc">${a1}</div></div><div><div class="cap"><span class="tg">v2</span> Uploaded today · ${sentCap}</div><div class="sc new">${a2}</div></div></div>`;
+    else if(cm==="overlay") canvas = modes+`<div class="cmp"><div><div class="cap"><span class="tg">v1</span> under <span class="tg">v2</span> on top at 50%</div><div class="sc"><div class="ov1">${a1}</div><div class="ov2">${a2}</div></div></div></div>`;
+    else canvas = modes+`<div class="cmp"><div><div class="cap"><span class="tg">v1</span> left of the line <span class="tg">v2</span> right</div><div class="sc" id="slider" data-hit="slider"><div>${a1}</div><div class="half" style="left:${A.split??100}px;width:${360-(A.split??100)}px">${a2.replace('class="art ','style="left:-'+(A.split??100)+'px" class="art ')}</div><div class="split" style="left:${(A.split??100)-1}px"></div><div class="knob" style="left:${(A.split??100)-16}px">‹ ›</div></div></div></div>`;
+    ai = `<div class="aiw"><div class="hd">${I.spark} AI change summary <span>· v1 → v2</span></div>${AI_CH.map(a=>`<div class="aii"><b>✓ ${a.t}</b><p style="margin-bottom:0">${a.d}</p></div>`).join("")}<div class="src">Compared v1 and v2 · Brand rules pass</div></div><div class="grp">Addressed in v2 · 1</div>`;
   }
   let m="";
   if(A.modal==="upload"){
     const f=A.file;
     const body = !f ? `<div class="drop" data-hit="drop" style="height:140px;margin-bottom:18px">${I.up}<div><b style="color:#18181b;font-weight:500">Choose a file</b> or drag it here</div></div><div class="row"><button class="btn" data-hit="ucancel">Cancel</button></div>`
       : `<div class="fileline"><span class="thumb ${f.k||""}"></span><div><div>${esc(f.n)}</div><div class="small">${esc(f.m.split(" · ")[0])} · Uploaded</div></div><span class="ok">${I.check}</span></div>
-        ${f.n.includes("v2")?`<div class="brand-guard"><div class="hd"><span>${I.spark} AI Brand Guard: no issues</span></div><p class="small" style="margin:0;color:#71717a">Both flags from v1 are fixed: logo clear space is 28 px, “Terms apply” is in the frame.</p></div>`:`<div class="brand-guard"><div class="hd"><span>${I.spark} AI Brand Guard</span><span>Same file as v1</span></div><p class="small" style="margin:0;color:#71717a">This file looks identical to v1. Did you mean to pick another one?</p></div>`}
+        ${f.n.includes("v2")?`<div class="brand-guard"><div class="hd"><span>${I.spark} AI Brand Guard: no issues</span></div><p class="small" style="margin:0;color:#71717a">Checked 8 Norda brand rules. “Shop now” is now under the headline and 25% larger.</p></div>`:`<div class="brand-guard"><div class="hd"><span>${I.spark} AI Brand Guard</span><span>Same file as v1</span></div><p class="small" style="margin:0;color:#71717a">This file looks identical to v1. Did you mean to pick another one?</p></div>`}
         <div class="row"><button class="btn" data-hit="ureplace">Replace file</button><button class="btn p" data-hit="tocompare">${I.cols} Compare with v1</button></div>`;
     m = `<div class="scrim"><div class="dlg"><h3>Upload new version</h3><p>This becomes v2 of Instagram Banner 4:5. Reviewers keep their comments from v1 for comparison.</p>${body}</div></div>`;
   }
   if(A.modal==="picker") m = picker(REV_FILES,"Upload new version");
-  if(A.modal==="resend") m = `<div class="scrim"><div class="dlg"><h3>Resend v2 to reviewers?</h3><p>Maria Lopez and David Chen get a link to v2 with a summary of what changed. Their earlier approvals on v1 are reset.</p><div class="row"><button class="btn" data-hit="rcancel">Cancel</button><button class="btn p" data-hit="rconfirm">${I.send} Resend to 3 reviewers</button></div></div></div>`;
-  const toast = A.screen==="sent" ? `<div class="toast"><span class="okc">${I.check}</span>v2 sent to Maria Lopez, David Chen and Sara Kim</div>` : "";
+  if(A.modal==="resend") m = `<div class="scrim"><div class="dlg"><h3>Send v2 to Maria Lopez?</h3><p>Maria gets a link to v2 with a short summary of what changed. Her comment on v1 is marked as addressed.</p><div class="row"><button class="btn" data-hit="rcancel">Cancel</button><button class="btn p" data-hit="rconfirm">${I.send} Send v2 to Maria</button></div></div></div>`;
+  const toast = A.screen==="sent" ? `<div class="toast"><span class="okc">${I.check}</span>v2 sent to Maria Lopez</div>` : "";
   return nav+`<div class="with-nav">${top}<div class="l-body"><div class="canvas">${canvas}<div class="toolbar"><span class="on">${I.chat}</span><span>—</span><span>100%</span><span>+</span></div>${toast}</div>
-    <div class="panel"><div class="ptabs"><span class="a">Comments <i class="cnt">3</i></span><span>Versions <i class="cnt">${A.screen==="v1"?1:2}</i></span><span>Activity</span></div><div class="plist">${ai}${comments}</div><div class="comp"><div class="box"><input disabled placeholder="Click on the file to add a comment"></div></div></div></div>${m}</div>`;
+    <div class="panel"><div class="ptabs"><span class="a">Comments <i class="cnt">1</i></span><span>Versions <i class="cnt">${A.screen==="v1"?1:2}</i></span><span>Activity</span></div><div class="plist">${ai}${comments}</div><div class="comp"><div class="box"><input disabled placeholder="Click on the file to add a comment"></div></div></div></div>${m}</div>`;
 }
 function reviseClick(h,hit){
   if(h==="showon"||h==="pin"||h==="card"){ A.hl=+hit.dataset.n; if(h==="showon"){ flag("ai_show_on_file"); log("ai_show",{n:A.hl}); } }
@@ -594,6 +675,8 @@ function reviseClick(h,hit){
   else if(h==="resend"){ mark("resend"); A.modal="resend"; }
   else if(h==="rcancel"){ A.modal=null; }
   else if(h==="rconfirm"){ A.modal=null; A.screen="sent"; A.status="In Review"; mark("done"); renderApp(); const wrong=T().flags.wrong_file && !A.file.n.includes("v2"); setTimeout(()=>finishTask(wrong?"wrong_file":"success"),2000); return false; }
+  else if(h==="slider"){ return false; }
+  else if(h==="cmode"){ A.cmode=hit.dataset.m; flag("used_"+A.cmode); log("compare_mode",{m:A.cmode}); }
   else if(h==="cmpbtn"){ flag("compare_before_upload", A.screen==="v1"); log("compare_btn"); return false; }
   else return false;
   return true;
@@ -605,10 +688,10 @@ const CLICKS = { send:sendClick, guest:guestClick, revise:reviseClick };
 function renderApp(){
   const app=$("#app");
   let html = VIEWS[A.id]();
-  if(phase==="intro") html+=`<div class="cover"><div><b style="color:#18181b">3 short tasks</b><br>Answer the question on the left to begin.</div></div>`;
-  if(phase==="brief") html+=`<div class="cover"><div>Read your task on the left,<br>then press <b style="color:#18181b">Start task</b>.</div></div>`;
-  if(phase==="after"||phase==="final"||phase==="sus") html+=`<div class="cover"><div>Task finished.<br>Please answer on the left.</div></div>`;
-  if(phase==="thanks") html+=`<div class="cover"><div>All done — thank you!</div></div>`;
+  if(phase==="intro") html+=`<div class="cover"><div>${w("cIntro")}</div></div>`;
+  if(phase==="brief") html+=`<div class="cover"><div>${w("cBrief")}</div></div>`;
+  if(phase==="after"||phase==="final"||phase==="sus") html+=`<div class="cover"><div>${w("cAfter")}</div></div>`;
+  if(phase==="thanks") html+=`<div class="cover"><div>${w("cThanks")}</div></div>`;
   app.innerHTML = html;
   if(phase==="task"){ const nin=$("#nin"); if(nin){ nin.focus(); } const cin=$("#cin"); if(cin&&A.pin){ cin.focus(); cin.setSelectionRange(cin.value.length,cin.value.length); } }
   fit();
@@ -618,6 +701,12 @@ function renderApp(){
 const app=$("#app");
 function firstTouch(){ if(phase!=="task") return; const t=T(); if(!t.first){ t.first=now(); log("first_interaction",{read:t.start-t.shown}); } lastAct=now(); }
 app.addEventListener("pointerdown", firstTouch, true);
+let sdrag=false;
+const setSplit=(e)=>{ const el=$("#slider"); if(!el) return; const r=el.getBoundingClientRect(); const sc=r.width/360; const x=Math.max(0,Math.min(360,Math.round((e.clientX-r.left)/sc))); A.split=x;
+  const h=el.querySelector(".half"); h.style.left=x+"px"; h.style.width=(360-x)+"px"; h.querySelector(".art").style.left=(-x)+"px"; el.querySelector(".split").style.left=(x-1)+"px"; el.querySelector(".knob").style.left=(x-16)+"px"; };
+app.addEventListener("pointerdown", e=>{ if(phase!=="task"||A.id!=="revise") return; if(e.target.closest("#slider")){ sdrag=true; e.preventDefault(); setSplit(e); flag("dragged_slider"); } });
+app.addEventListener("pointermove", e=>{ if(sdrag) setSplit(e); });
+app.addEventListener("pointerup", ()=>{ sdrag=false; });
 let drag=null;
 app.addEventListener("pointerdown", e=>{
   if(phase!=="task"||A.id!=="guest"||A.screen!=="review"||A.modal) return;
@@ -696,13 +785,13 @@ async function renderResults(){
   const avg = a => a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"—";
   const share = (id,k) => { const ts=per(id); return { k:ts.filter(t=>t.flags&&t.flags[k]).length, n:ts.length }; };
   const rev = per("revise").filter(t=>t.extra);
-  const compScore = rev.map(t=>{ const sel=new Set(t.extra); return REVISE_OPTS.every(o=> !!o[2]===sel.has(o[0])) ? 1 : 0; });
+  const compScore = rev.map(t=> (t.extra||[]).length===1 && t.extra[0]==="cta" ? 1 : 0);
   const g1=share("guest","request_before_comment"), g2=share("guest","approve_click"), s1=share("send","continued_with_issues"), s2=share("send","replaced"), r1=share("revise","ai_show_on_file"), r2=share("revise","compare_before_upload");
   const HYP = [
     ["H1","Guests try “Request changes” before leaving a comment, and get stuck on “Add a comment first”.", `${g1.k} of ${g1.n} guests pressed Request changes with no comment`, "If 2+ of 5: Request changes should open a text field right away."],
     ["H2","Some guests press Approve when they mean to send feedback.", `${g2.k} of ${g2.n} guests clicked Approve`, "If it happens: make Approve and Request changes less alike, add a summary step."],
     ["H3","Managers send files even when AI Brand Guard finds issues.", `${s1.k} of ${s1.n} continued with issues · ${s2.k} of ${s2.n} replaced the file`, "Tells whether AI flags change behaviour or are ignored."],
-    ["H4","The AI feedback summary is enough to understand what the client wants.", `${compScore.reduce((a,b)=>a+b,0)} of ${compScore.length} named all 3 changes correctly · ${r1.k} of ${r1.n} used “Show on file”`, "If under 80%: the summary needs work."],
+    ["H4","The AI feedback summary is enough to understand what the client wants.", `${compScore.reduce((a,b)=>a+b,0)} of ${compScore.length} named the change correctly · ${r1.k} of ${r1.n} used “Show on file”`, "If under 80%: the summary needs work."],
   ];
   const kpiRow = TASKS.map(tk=>{ const x=tot(tk.id); return `<div class="k"><div class="small">${tk.title}</div><div class="kv">${pct(x.succ.length,x.n)}</div><div class="small">success · ${x.succ.length} of ${x.n} people</div><div class="kl"><span>Median time <b>${fmt(median(x.succ.map(t=>t.end-t.first)))}</b></span><span>Misclicks <b>${pct(x.miss,x.clicks)}</b></span><span>Ease <b>${avg(x.seq)}</b> / 7</span><span>Reading <b>${fmt(median(x.ts.map(t=>t.start-t.shown)))}</b></span></div></div>`; }).join("");
   const funnels = TASKS.map(tk=>{ const ts=per(tk.id), m=ts.length;
@@ -722,7 +811,7 @@ async function renderResults(){
     <div class="susrow"><div><div class="kv">${susAvg==null?"—":susAvg.toFixed(1)}</div><div class="small">${susList.length} answers · ${susGrade(susAvg)}</div></div>
     <div class="susbar"><i style="left:68%"></i><b style="width:${susAvg||0}%"></b><span style="left:68%">68 avg</span></div></div>
     <p class="small" style="margin-top:8px">Each person: ${susList.map(v=>v.toFixed(1)).join(" · ")||"—"}</p></section>`;
-  const people = list.map(s=>`<tr><td>${esc(new Date(s.created).toLocaleString())}</td><td>${esc(s.profile&&s.profile.work||"—")}</td>${TASKS.map(tk=>{ const t=s.tasks[tk.id]; return `<td>${t&&t.outcome?esc(OUT[t.outcome]||t.outcome)+" · "+fmt(t.end-t.first)+(t.seq?" · "+t.seq+"/7":""):"<span class='small'>—</span>"}</td>`; }).join("")}<td class="num">${s.susScore!=null?s.susScore.toFixed(1):"—"}</td><td>Yes</td></tr>`).join("")||`<tr><td colspan="6" class="small">No sessions yet. Open the test in another tab and go through it.</td></tr>`;
+  const people = list.map(s=>`<tr><td>${esc(new Date(s.created).toLocaleString())}</td><td>${esc(s.profile&&s.profile.work||"—")}${s.lang?" · "+esc(s.lang.toUpperCase()):""}</td>${TASKS.map(tk=>{ const t=s.tasks[tk.id]; return `<td>${t&&t.outcome?esc(OUT[t.outcome]||t.outcome)+" · "+fmt(t.end-t.first)+(t.seq?" · "+t.seq+"/7":""):"<span class='small'>—</span>"}</td>`; }).join("")}<td class="num">${s.susScore!=null?s.susScore.toFixed(1):"—"}</td><td>Yes</td></tr>`).join("")||`<tr><td colspan="6" class="small">No sessions yet. Open the test in another tab and go through it.</td></tr>`;
   const MAPS = [
     {task:"send", s:"upload", label:"Send a file · upload + AI check", st:{screen:"upload", file:SEND_FILES[1], uploading:false, sel:null, emails:["","",""], roles:["Client","Legal","Role"], tried:false}},
     {task:"send", s:"reviewers", label:"Send a file · reviewers", st:{screen:"reviewers", file:SEND_FILES[1], emails:["","",""], roles:["Client","Legal","Role"], tried:false}},
@@ -750,7 +839,7 @@ async function renderResults(){
     <div class="cols3">${funnels}</div>
     ${mapsHtml}
     <div class="cols">
-      <section class="card"><h3>What people said</h3>${quotes.length?quotes.map(q=>`<blockquote><span class="small">${esc(q.t)}</span><br>${esc(q.q)}</blockquote>`).join(""):`<p class="small">No comments yet.</p>`}</section>
+      <section class="card wide"><h3>What people said</h3><div class="qgrid">${[...TASKS.map(tk=>({t:tk.title,items:list.map(s=>({q:s.tasks[tk.id]&&s.tasks[tk.id].note,w:s.profile&&s.profile.work,o:s.tasks[tk.id]&&s.tasks[tk.id].outcome})).filter(x=>x.q)})),{t:"What they’d miss or change",items:list.map(s=>({q:s.final,w:s.profile&&s.profile.work})).filter(x=>x.q)}].map(g=>`<div class="qg"><h4>${esc(g.t)} <span class="small">${g.items.length}</span></h4>${g.items.length?g.items.map(x=>`<blockquote>“${esc(x.q)}”<span class="small">${esc(x.w||"")}${x.o?" · "+esc(OUT[x.o]||x.o):""}</span></blockquote>`).join(""):`<p class="small">No comments yet.</p>`}</div>`).join("")}</div></section>
     </div>
     <section class="card"><h3>People</h3><div class="scroll"><table><thead><tr><th>Started</th><th>Work</th>${TASKS.map(t=>`<th>${t.title}</th>`).join("")}<th class="num">SUS</th><th>Finished</th></tr></thead><tbody>${people}</tbody></table></div></section>
   </div>`;
@@ -790,7 +879,11 @@ td{padding:8px;border-bottom:1px solid #f4f4f5;vertical-align:top}
 .num{text-align:right;white-space:nowrap}
 .bar{height:6px;background:#f4f4f5;border-radius:3px;overflow:hidden;width:60px}.bar i{display:block;height:100%;background:#111}
 .map{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;margin-top:8px}
-blockquote{margin:10px 0 0;padding:10px 12px;background:#fafafa;border-radius:8px;font-size:14px}
+blockquote{margin:8px 0 0;padding:10px 12px;background:#fafafa;border-radius:8px;font-size:14px;line-height:1.45}
+blockquote .small{display:block;margin-top:4px}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;margin-top:10px}
+.qg h4{margin:0 0 4px;font:600 14px/1.3 Inter}
+.cols .wide{grid-column:1/-1}
 .scroll{overflow-x:auto}
 .maps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
 .mapc{margin:0}.mapc figcaption{display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:6px}.mapc figcaption b{font-weight:600;white-space:nowrap}
@@ -802,7 +895,7 @@ blockquote{margin:10px 0 0;padding:10px 12px;background:#fafafa;border-radius:8p
 .susbar b{position:absolute;left:0;top:0;bottom:0;background:#111;border-radius:7px}
 .susbar i{position:absolute;top:-6px;bottom:-6px;width:2px;background:#dc2626;z-index:1}
 .susbar span{position:absolute;top:20px;transform:translateX(-50%);font-size:11px;color:#dc2626;white-space:nowrap}
-@media(max-width:1000px){.kpis,.cols3,.cols,.maps{grid-template-columns:1fr}}
+@media(max-width:1000px){.kpis,.cols3,.cols,.maps,.qgrid{grid-template-columns:1fr}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{border:0;padding:3px 0}}
 </style>
 </body>
