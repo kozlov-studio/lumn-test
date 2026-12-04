@@ -38,6 +38,8 @@ input::placeholder,textarea::placeholder{color:#a1a1aa;-webkit-text-fill-color:#
 .prog{display:flex;gap:6px}.prog i{flex:1;height:4px;border-radius:2px;background:#e4e4e7}.prog i.on{background:#111}.prog i.cur{background:var(--lime)}
 .kicker{font-size:12px;color:var(--ink3)}
 .side h2{font-size:22px;line-height:1.2}
+.side>*{flex-shrink:0}
+.side .btn{height:48px;font-size:15px}
 .side p{margin:0;color:var(--ink2)}
 .role{font-size:13px;color:var(--ink2);background:#f4f4f5;border-radius:8px;padding:10px 12px}
 .task{border:1px solid #111;border-radius:12px;padding:18px;background:#fff}
@@ -108,6 +110,9 @@ input::placeholder,textarea::placeholder{color:#a1a1aa;-webkit-text-fill-color:#
 .art .cta.up{bottom:auto;top:306px;height:40px;line-height:40px;font-size:15px;padding:0 22px;border-radius:20px}
 .art .flag{position:absolute;border:1.5px dashed #a78bfa;border-radius:4px;pointer-events:none}
 .pin{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#111;color:#fff;font:600 11px/18px Inter;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}
+.area{position:absolute;border:2px solid #111;background:rgba(217,255,31,.25);border-radius:4px;pointer-events:none}
+.area.live{border-style:dashed}
+.area.hl{background:rgba(217,255,31,.45)}
 .pin.me{background:var(--lime);color:#111;border-color:#111}
 .pin.hl{transform:scale(1.35);background:var(--lime);color:#111;border-color:#111}
 .toolbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);height:44px;background:#fff;border-radius:22px;box-shadow:0 2px 8px rgba(0,0,0,.08);display:flex;align-items:center;gap:14px;padding:0 16px 0 6px;font-size:13px;color:#3f3f46}
@@ -210,7 +215,7 @@ input::placeholder,textarea::placeholder{color:#a1a1aa;-webkit-text-fill-color:#
 /* ===================== CONFIG ===================== */
 // Paste the Google Apps Script web-app URL here to collect everyone's results.
 // Empty = demo mode: results stay in this browser only.
-const ENDPOINT = "https://script.google.com/macros/s/AKfycbx8ZU3i2hCG7RhYG9OcHsIKHtmWh2AaXdHgHV96jJnDeqUXnKBo3EYcVIAJ3s6g5jqSmg/exec";
+const ENDPOINT = "";
 const STUDY = "lumn-usability-v2";
 
 /* ===================== STORAGE ===================== */
@@ -479,7 +484,8 @@ function guestView(){
     return top+`<div class="done"><div class="card">${card}</div><div class="foot">Reviews run on LUMN.</div></div>`;
   }
   const all=[...GUEST_BASE.map(c=>({...c,me:false})),...A.mine.map(c=>({...c,me:true}))];
-  const pins = all.map(c=>`<div class="pin ${c.me?"me":""} ${A.hl===c.n?"hl":""}" data-hit="pin" data-n="${c.n}" style="left:${c.x}px;top:${c.y}px">${c.n}</div>`).join("") + (A.pin?`<div class="pin me" style="left:${A.pin.x}px;top:${A.pin.y}px">${all.length+1}</div>`:"");
+  const box = (a,cls)=> a&&a.w ? `<div class="area ${cls}" style="left:${a.x}px;top:${a.y}px;width:${a.w}px;height:${a.h}px"></div>` : "";
+  const pins = all.map(c=>box(c.area, A.hl===c.n?"hl":"")+`<div class="pin ${c.me?"me":""} ${A.hl===c.n?"hl":""}" data-hit="pin" data-n="${c.n}" style="left:${c.x}px;top:${c.y}px">${c.n}</div>`).join("") + (A.pin?box(A.pin.area,"live")+`<div class="pin me" style="left:${A.pin.x}px;top:${A.pin.y}px">${all.length+1}</div>`:"");
   const cards = all.map(c=>`<div class="cm ${A.hl===c.n?"hl":""}" data-hit="card" data-n="${c.n}"><div class="r"><span class="n ${c.me?"me":""}">${c.n}</span><span class="av av-${c.av}">${esc(c.init)}</span><b style="font-weight:500">${esc(c.who)}</b><span class="tag">${esc(c.role)}</span><span class="time">${esc(c.time)}</span></div>${esc(c.text)}<div class="acts"><span>Reply</span><span>Resolve</span></div></div>`).join("");
   const act=!!A.pin;
   let m="";
@@ -487,14 +493,14 @@ function guestView(){
   if(A.modal==="request") m = A.mine.length ? `<div class="scrim"><div class="dlg"><h3>Send as change request?</h3><p>Your ${A.mine.length} comment${A.mine.length>1?"s":""} will be sent to Tim Orthon as a change request. You will get an email when a new version is ready.</p><div class="row"><button class="btn" data-hit="cancel">Cancel</button><button class="btn p" data-hit="confirm">${I.send} Request changes</button></div></div></div>`
     : `<div class="scrim"><div class="dlg"><h3>Add a comment first</h3><p>Click the spot on the file you want changed and write what to fix. Then send your comments as a change request.</p><div class="row"><button class="btn p" data-hit="cancel">Got it</button></div></div></div>`;
   if(A.modal==="approve") m=`<div class="scrim"><div class="dlg"><h3>Approve this file?</h3><p>Tim Orthon will see that you approved “Instagram Banner 4:5”.</p><div class="row"><button class="btn" data-hit="cancel">Cancel</button><button class="btn p" data-hit="approveok">${I.check} Approve</button></div></div></div>`;
-  return top+`<div class="l-body"><div class="canvas"><div class="hint">Click anywhere on the file to leave a comment</div>${art(1,pins,"click")}<div class="toolbar"><span class="on">${I.chat}</span><span>—</span><span>100%</span><span>+</span></div></div>
+  return top+`<div class="l-body"><div class="canvas"><div class="hint">Click a spot or drag to select an area, then write your comment</div>${art(1,pins,"click")}<div class="toolbar"><span class="on">${I.chat}</span><span>—</span><span>100%</span><span>+</span></div></div>
     <div class="panel"><div class="ptabs"><span class="a">Comments <i class="cnt">${all.length}</i></span></div>
       <div class="plist"><div class="seg"><span class="a">All ${all.length}</span><span>Open ${all.length}</span><span>Resolved 0</span></div><div class="grp">Open · ${all.length}</div>${cards}</div>
       <div class="comp ${act?"act":""}"><form class="box" id="cform" data-hit="composer"><input id="cin" data-hit="composer" placeholder="${act?"Write a comment…":"Click on the file to add a comment"}" ${act?"":"disabled"} value="${esc(A.draft)}" autocomplete="off"><button class="send ${A.draft.trim()&&act?"go":""}" data-hit="send" type="submit" aria-label="Send">${I.send}</button></form><div class="meta">${act?`Pin ${all.length+1} · Shown to the team as ${esc(A.name)} (Guest)`:""}</div></div>
     </div></div>${m}`;
 }
 function guestClick(h,hit,e,sc){
-  if(h==="art"&&A.screen==="review"&&!A.modal){ const ar=hit.getBoundingClientRect(); A.pin={x:Math.round((e.clientX-ar.left)/sc),y:Math.round((e.clientY-ar.top)/sc)}; A.hl=null; mark("pin"); }
+  if(h==="art"){ return false; }
   else if(h==="pin"||h==="card"){ A.hl=+hit.dataset.n; }
   else if(h==="req"){ mark("request"); if(!A.mine.length) flag("request_before_comment"); A.modal="request"; }
   else if(h==="approve"){ flag("approve_click"); A.modal="approve"; }
@@ -577,6 +583,32 @@ function renderApp(){
 const app=$("#app");
 function firstTouch(){ if(phase!=="task") return; const t=T(); if(!t.first){ t.first=now(); log("first_interaction",{read:t.start-t.shown}); } lastAct=now(); }
 app.addEventListener("pointerdown", firstTouch, true);
+let drag=null;
+app.addEventListener("pointerdown", e=>{
+  if(phase!=="task"||A.id!=="guest"||A.screen!=="review"||A.modal) return;
+  const artEl=e.target.closest('.art[data-hit="art"]'); if(!artEl||e.target.closest('[data-hit="pin"]')) return;
+  e.preventDefault();
+  const sc=app.getBoundingClientRect().width/1440, ar=artEl.getBoundingClientRect();
+  const cx=v=>Math.max(0,Math.min(480,Math.round(v))), cy=v=>Math.max(0,Math.min(600,Math.round(v)));
+  drag={artEl,sc,ar,x0:cx((e.clientX-ar.left)/sc),y0:cy((e.clientY-ar.top)/sc),el:null,cx,cy};
+  artEl.setPointerCapture&&artEl.setPointerCapture(e.pointerId);
+});
+app.addEventListener("pointermove", e=>{
+  if(!drag) return;
+  const x=drag.cx((e.clientX-drag.ar.left)/drag.sc), y=drag.cy((e.clientY-drag.ar.top)/drag.sc);
+  const r={x:Math.min(x,drag.x0),y:Math.min(y,drag.y0),w:Math.abs(x-drag.x0),h:Math.abs(y-drag.y0)};
+  if(r.w<6&&r.h<6&&!drag.el) return;
+  if(!drag.el){ drag.el=document.createElement("div"); drag.el.className="area live"; drag.artEl.appendChild(drag.el); }
+  Object.assign(drag.el.style,{left:r.x+"px",top:r.y+"px",width:r.w+"px",height:r.h+"px"}); drag.r=r;
+});
+app.addEventListener("pointerup", e=>{
+  if(!drag) return;
+  const d=drag; drag=null;
+  if(d.r&&(d.r.w>=12||d.r.h>=12)){ A.pin={x:d.r.x+d.r.w,y:d.r.y,area:d.r}; flag("used_area"); log("area",d.r); }
+  else A.pin={x:d.x0,y:d.y0};
+  A.hl=null; mark("pin"); renderApp();
+});
+
 app.addEventListener("keydown", firstTouch, true);
 app.addEventListener("input", e=>{
   if(phase!=="task") return;
@@ -589,7 +621,7 @@ app.addEventListener("change", e=>{ if(e.target.dataset.hit==="role"){ A.roles[+
 app.addEventListener("submit", e=>{
   e.preventDefault(); if(phase!=="task") return;
   if(e.target.id==="nform"){ if(A.name.trim().length<2) return; A.name=A.name.trim().slice(0,40); A.screen="review"; mark("name"); renderApp(); }
-  if(e.target.id==="cform"){ if(!A.pin||!A.draft.trim()) return; const n=GUEST_BASE.length+A.mine.length+1; A.mine.push({n,who:A.name,av:"ab",init:initials(A.name),role:"Guest",time:"Just now",text:A.draft.trim().slice(0,400),x:A.pin.x,y:A.pin.y}); log("comment_text",{text:A.draft.trim().slice(0,200),x:A.pin.x,y:A.pin.y}); A.pin=null; A.draft=""; mark("comment"); renderApp(); }
+  if(e.target.id==="cform"){ if(!A.pin||!A.draft.trim()) return; const n=GUEST_BASE.length+A.mine.length+1; A.mine.push({n,who:A.name,av:"ab",init:initials(A.name),role:"Guest",time:"Just now",text:A.draft.trim().slice(0,400),x:A.pin.x,y:A.pin.y,area:A.pin.area||null}); log("comment_text",{text:A.draft.trim().slice(0,200),x:A.pin.x,y:A.pin.y,area:A.pin.area||null}); A.pin=null; A.draft=""; mark("comment"); renderApp(); }
 });
 app.addEventListener("click", e=>{
   if(phase!=="task") return;
